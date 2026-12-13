@@ -1,6 +1,7 @@
 import { h, field } from './ui.js';
 import * as data from './data.js';
-import { mountCoach, refresh } from './coach.js';
+import { mountCoach, refresh as refreshCoach } from './coach.js';
+import { mountPlayer, refresh as refreshPlayer } from './player.js';
 import { clearImageCache } from './images.js';
 
 const root = document.getElementById('app');
@@ -22,23 +23,31 @@ function login() {
   code.focus();
 }
 
-function enter() {
+async function signOut() {
+  await data.flush();
+  if (data.hasPending() && !confirm('Des modifications ne sont pas enregistrées. Se déconnecter quand même ?')) return;
+  data.dropPending();
+  await clearImageCache();
+  await data.signOut();
+  login();
+}
+
+// l'espace ouvert en dernier (joueur ou coach) est retrouvé au prochain lancement
+function enter(space) {
   inside = true;
-  mountCoach(root, async () => {
-    await data.flush();
-    if (data.hasPending() && !confirm('Des modifications ne sont pas enregistrées. Se déconnecter quand même ?')) return;
-    data.dropPending();
-    await clearImageCache();
-    await data.signOut();
-    login();
-  });
+  try {
+    if (space) localStorage.setItem('espace', space);
+    else space = localStorage.getItem('espace');
+  } catch { /* navigation privée */ }
+  if (space === 'coach') mountCoach(root, signOut, () => enter('joueur'));
+  else mountPlayer(root, { signOut, coach: () => enter('coach') });
 }
 
 window.addEventListener('beforeunload', e => { if (data.hasPending()) e.preventDefault(); });
 window.addEventListener('online', () => data.flush());
 document.addEventListener('visibilitychange', () => {
   if (!inside) return;
-  if (document.visibilityState === 'visible') refresh(); else data.flush();
+  if (document.visibilityState === 'visible') { refreshCoach(); refreshPlayer(); } else data.flush();
 });
 data.db.auth.onAuthStateChange(event => { if (event === 'SIGNED_OUT' && inside) login(); });
 

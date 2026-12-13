@@ -41,6 +41,22 @@ export async function setRating(player_id, opponent_id, note) {
     { player_id, opponent_id, note, updated_at: new Date().toISOString() },
     { onConflict: 'player_id,opponent_id' }));
 }
+export async function loadAide(player_id) {
+  const [prefs, lists] = await Promise.all([
+    db.from('player_prefs').select('disposition_ranks').eq('player_id', player_id),
+    db.from('opponent_ranks').select('team_id,ordering').eq('player_id', player_id),
+  ]).then(all => all.map(check));
+  return {
+    ranks: { ...prefs[0]?.disposition_ranks },
+    orders: Object.fromEntries(lists.map(r => [r.team_id, r.ordering])),
+  };
+}
+export async function saveDispositionRanks(player_id, disposition_ranks) {
+  check(await db.from('player_prefs').upsert({ player_id, disposition_ranks }, { onConflict: 'player_id' }));
+}
+export async function saveOrder(player_id, team_id, ordering) {
+  check(await db.from('opponent_ranks').upsert({ player_id, team_id, ordering }, { onConflict: 'player_id,team_id' }));
+}
 export async function deletePlayer(id) {
   check(await db.from('players').delete().eq('id', id));
 }
@@ -82,6 +98,7 @@ export function flush() {
         await job.send(job.patch);
       } catch (e) {
         console.error(e);
+        if (e?.code === '23503') continue;   // le joueur ou l'équipe n'existe plus : rien à conserver
         const newer = pending.get(key);
         pending.set(key, { patch: { ...job.patch, ...newer?.patch }, send: newer?.send || job.send });
         failed = true;

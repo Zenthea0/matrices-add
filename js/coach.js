@@ -13,7 +13,7 @@ let main = null;       // zone de contenu
 let nav = null;
 let token = 0;
 
-export function mountCoach(root, onSignOut) {
+export function mountCoach(root, onSignOut, onPlayer) {
   main = h('main', {});
   nav = h('nav', { 'aria-label': 'Rubriques' });
   const status = h('div', { class: 'status', role: 'status' });
@@ -25,7 +25,9 @@ export function mountCoach(root, onSignOut) {
   });
   root.replaceChildren(
     h('header', {}, h('h1', {}, 'Espace coach'),
-      h('button', { type: 'button', class: 'link', onClick: onSignOut }, 'Se déconnecter')),
+      h('div', { class: 'links' },
+        h('button', { type: 'button', class: 'link', onClick: onPlayer }, 'Vue joueur'),
+        h('button', { type: 'button', class: 'link', onClick: onSignOut }, 'Se déconnecter'))),
     nav, status, main);
   go(where.view);
 }
