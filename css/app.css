@@ -192,3 +192,7 @@ dialog .entry{background:var(--bg)}
   .aide{height:40px}.aide button{min-height:36px}
   .rate{height:46px;font-size:24px}
 }
+
+.owner{background:#fff;color:var(--ink);border-radius:6px;padding:4px 10px;text-align:center;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.owner strong{font:700 20px 'Barlow Semi Condensed',sans-serif}
+@media (max-height:700px){.owner{padding:1px 8px;font-size:14px}.owner strong{font-size:17px}}

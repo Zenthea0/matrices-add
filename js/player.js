@@ -132,6 +132,8 @@ function namesScreen() {
 
 function head(title, subtitle, button, extra) {
   return h('header', { class: 'phone-head' },
+    // toujours visible : évite de remplir la matrice d'un autre joueur
+    h('div', { class: 'owner' }, 'Matrice de ', h('strong', {}, playerName(me))),
     h('div', { class: 'row' },
       h('div', { class: 'titles' }, h('h1', {}, title), h('div', {}, subtitle)),
       button),
